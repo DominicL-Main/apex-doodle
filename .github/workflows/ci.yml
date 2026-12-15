@@ -71,36 +71,32 @@ jobs:
         run: |
           set -euo pipefail
           best_dir=""
-          best_label=""
-          best_major=0
-          best_minor=0
-          best_patch=0
+          best_ver=""
           for app in /Applications/Xcode*.app; do
             dev="${app}/Contents/Developer"
             [[ -d "${dev}" ]] || continue
             ver="$(DEVELOPER_DIR="${dev}" xcodebuild -version 2>/dev/null | awk '/^Xcode /{print $2; exit}' || true)"
             [[ -n "${ver}" ]] || continue
-            major="$(cut -d. -f1 <<<"${ver}")"
-            minor="$(cut -d. -f2 <<<"${ver}") "
-            minor="${minor// /}"
-            patch="$(cut -d. -f3 <<<"${ver}") "
-            patch="${patch// /}"
-            minor="${minor:-0}"
-            patch="${patch:-0}"
             echo "Found ${app}: Xcode ${ver}"
+            if [[ -z "${best_ver}" ]]; then
+              best_dir="${dev}"
+              best_ver="${ver}"
+              continue
+            fi
+            IFS=. read -r best_major best_minor best_patch <<<"${best_ver}"
+            IFS=. read -r major minor patch <<<"${ver}"
+            best_patch="${best_patch:-0}"
+            patch="${patch:-0}"
             if (( major > best_major || (major == best_major && (minor > best_minor || (minor == best_minor && patch > best_patch))) )); then
               best_dir="${dev}"
-              best_label="${app} (Xcode ${ver})"
-              best_major="${major}"
-              best_minor="${minor}"
-              best_patch="${patch}"
+              best_ver="${ver}"
             fi
           done
           if [[ -z "${best_dir}" ]]; then
             echo "::error::No Xcode installation found in /Applications"
             exit 1
           fi
-          echo "Using ${best_label}"
+          echo "Using Xcode ${best_ver} at ${best_dir}"
           echo "DEVELOPER_DIR=${best_dir}" >> "${GITHUB_ENV}"
 
       - name: Install Godot and export templates
@@ -115,12 +111,12 @@ jobs:
           mkdir -p build/ios
           godot --headless --path . --export-release "iOS" build/ios/ApexDoodle.ipa
           echo "--- exported files ---"
-          find build/ios -maxdepth 2 | head -40
+          find build/ios -maxdepth 2 | sed -n '1,40p'
 
       - name: Build unsigned app
         run: |
           set -euo pipefail
-          XCODEPROJ="$(find build/ios -maxdepth 3 -name '*.xcodeproj' | head -n 1)"
+          XCODEPROJ="$(find build/ios -maxdepth 3 -name '*.xcodeproj' | sed -n '1p')"
           if [[ -z "${XCODEPROJ}" ]]; then
             echo "::error::Godot did not export an Xcode project into build/ios"
             exit 1
@@ -135,7 +131,7 @@ jobs:
       - name: Package unsigned IPA
         run: |
           set -euo pipefail
-          APP="$(find build/derived/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)"
+          APP="$(find build/derived/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | sed -n '1p')"
           if [[ -z "${APP}" ]]; then
             echo "::error::No .app bundle was built"
             exit 1
@@ -144,7 +140,7 @@ jobs:
           mkdir -p Payload
           cp -R "${APP}" Payload/
           zip -qry ApexDoodle-unsigned.ipa Payload
-          unzip -l ApexDoodle-unsigned.ipa | head -20
+          unzip -l ApexDoodle-unsigned.ipa | sed -n '1,30p'
 
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4.6.2

@@ -84,7 +84,7 @@ godot --headless --path . -s tools/inspect_tracks.gd
 - GUT: scripts 8, tests 51, passing 51, failing 0, asserts 482, time 57.8 s.
 - Race smoke test: 28 checks, exit 0, `[smoke] ALL OK errors=0 checks=28`.
 - iOS preset check: `--export-release "iOS"` recognises the preset and stops only because the export templates are not installed on this machine.
-- Not verified locally: GitHub Actions run, Xcode build, IPA packaging, anything visual or audible on a device.
+- Not verified locally: the GitHub Actions runs, Xcode build and IPA packaging (see CI verification below); anything visual or audible on a device is still unverified.
 
 ## CI verification (GitHub Actions, 2026-12-15)
 

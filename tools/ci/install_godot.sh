@@ -6,7 +6,7 @@
 # GODOT_BIN to $GITHUB_ENV when those GitHub Actions variables exist, so later
 # steps can call `godot` directly.
 #
-# Usage: tools/ci/install_godot.sh [--bin-only]
+# Usage: bash tools/ci/install_godot.sh [--bin-only]
 set -euo pipefail
 
 GODOT_VERSION="${GODOT_VERSION:-4.7.2}"
