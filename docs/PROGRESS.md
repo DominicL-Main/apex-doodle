@@ -11,14 +11,14 @@ Engine: Godot 4.7.2-stable (Mobile renderer), typed GDScript. Tests: GUT 9.7.1.
 | Simulation (`sim/`) | Complete for the single-player MVP | 51 GUT tests in 8 scripts, all green headless |
 | Game layer (`game/`) | Full menu flow, race scene, HUD, controls, audio, saves | Headless race smoke test (`tools/race_smoke.tscn`): quick race with pit stop, time trial, career race |
 | Art and audio | Procedural only: meshes built in code, toon shaders, synthesized audio | Runs headless; visuals and audio have NOT been checked on a device |
-| iOS export and CI | Workflow, install script and export preset are written | Godot 4.7.2 accepts the `iOS` preset; the Xcode build and IPA have NOT been run yet (no GitHub push, no Mac, templates not installed locally) |
+| iOS export and CI | Verified on GitHub Actions | Push to `DominicL-Main/apex-doodle`: `test` job (Linux) and `ios` job (macOS, Xcode 26.3) green; artifact `ApexDoodle-unsigned-ipa` holds `Payload/ApexDoodle.app` with an arm64 binary, `ApexDoodle.pck` and no code signature. NOT installed on a device |
 | Local multiplayer (M11, post-MVP) | Codec stub only | Snapshot codec tests |
 
 ## Milestones
 
 | # | Milestone | State | Notes |
 | --- | --- | --- | --- |
-| M0 | Project setup | Code done, CI not yet run | `project.godot`, `export_presets.cfg`, `.github/workflows/ci.yml`, `tools/ci/install_godot.sh`, headless sim smoke test. The first GitHub Actions run will happen after the first push. |
+| M0 | Project setup | Done | `project.godot`, `export_presets.cfg`, `.github/workflows/ci.yml`, `tools/ci/install_godot.sh`, headless sim smoke test. GitHub Actions CI is green on `main` in `DominicL-Main/apex-doodle`: `test` job (GUT, smoke test) and `ios` job (unsigned IPA artifact `ApexDoodle-unsigned-ipa`). |
 | M1 | Track and car on screen | Done (headless only) | `TrackMeshBuilder` builds road, kerbs, runoff, gravel, walls and barriers from the JSON spline with elevation and banking. `CarView` builds the car body from code. Chase camera follows the car. |
 | M2 | Analog controls and physics | Done | Touch pedal sliders, tilt steering and a buttons fallback. Input bars on the HUD. FOV, camera shake and the speed-effect shader respond to speed. Physics checks: top speed 299.7 km/h (config 300), braking distance from 300 km/h 140.2 m. |
 | M3 | Laps and timing | Done | Start/finish line, lap counter, 3 sectors, best lap, time trial mode, lap HUD. Surface grip and drag slow the car off the racing surface. |
@@ -44,7 +44,7 @@ Engine: Godot 4.7.2-stable (Mobile renderer), typed GDScript. Tests: GUT 9.7.1.
 
 ## What is stubbed or simplified
 
-- **iOS build**: the GitHub Actions workflow and the project-only iOS preset are written but have never run. Treat the first Actions run as the real test of `xcodebuild` and IPA packaging.
+- **iOS build**: CI builds an unsigned IPA artifact (`ApexDoodle-unsigned-ipa`) on every push to `main` and on manual runs. It has NOT been installed or launched on a device or simulator. The preset still has a placeholder team ID and bundle identifier (`com.example.apexdoodle`), and the app has no 1024x1024 icon yet.
 - **App icon and launch screen**: only `icon.svg` exists. No 1024x1024 icon set and no launch storyboard image yet; the preset uses the project icon and a plain background colour.
 - **Audio**: everything is synthesized at runtime, so there are no recorded music tracks or voice lines.
 - **Car and track visuals**: one shared procedural car shape (colours per team and cosmetics) and no glTF models. `assets/models`, `assets/textures` and `assets/audio` are empty and reserved for later.
@@ -58,7 +58,7 @@ Engine: Godot 4.7.2-stable (Mobile renderer), typed GDScript. Tests: GUT 9.7.1.
 
 ## What is next
 
-1. Push the repo to GitHub and make the `test` job and the `ios` job green. Download the unsigned IPA artifact and sideload it with AltStore, SideStore or Sideloadly.
+1. Download the `ApexDoodle-unsigned-ipa` artifact from the latest green run on `main` (Actions -> CI -> Artifacts), unzip it and sideload `ApexDoodle-unsigned.ipa` with AltStore, SideStore or Sideloadly.
 2. Check visuals, audio, touch input, haptics and frame rate on a real iPhone. Tune `config/speed_feel.json`, `config/quality.json` and `config/ai.json` from that feedback.
 3. Add an app icon set and a launch storyboard.
 4. Optional: telemetry replay, more car shapes, M11 LAN multiplayer on top of the snapshot codec.
@@ -85,3 +85,13 @@ godot --headless --path . -s tools/inspect_tracks.gd
 - Race smoke test: 28 checks, exit 0, `[smoke] ALL OK errors=0 checks=28`.
 - iOS preset check: `--export-release "iOS"` recognises the preset and stops only because the export templates are not installed on this machine.
 - Not verified locally: GitHub Actions run, Xcode build, IPA packaging, anything visual or audible on a device.
+
+## CI verification (GitHub Actions, 2026-12-15)
+
+Repo: https://github.com/DominicL-Main/apex-doodle (branch `main`).
+
+- `test` job (Headless tests (Linux)): green. GUT: 8 scripts, 51 tests, 482 asserts, `All tests passed!`; smoke test `[smoke] ALL OK errors=0 checks=28`.
+- `ios` job (Unsigned IPA (macOS), runner `macos-15`, Xcode 26.3): green. Exported the Xcode project with the `iOS` preset, built the app with `CODE_SIGNING_ALLOWED=NO`, packaged `ApexDoodle-unsigned.ipa`.
+- Artifact `ApexDoodle-unsigned-ipa` (24.9 MB): contains `ApexDoodle-unsigned.ipa` -> `Payload/ApexDoodle.app/` with `ApexDoodle` (arm64 Mach-O, about 86 MB), `ApexDoodle.pck` (478 KB, `GDPC`), `Info.plist` (`CFBundleIdentifier=com.example.apexdoodle`, `MinimumOSVersion=17.0`, iPhone only), `PrivacyInfo.xcprivacy`, app icons and launch screen; no `_CodeSignature` folder (unsigned).
+- Workflow fixes found on the first runs: call `install_godot.sh` with `bash` (the executable bit is lost on Windows checkouts); install the Linux libraries before downloading Godot; build with the exported shared scheme (`-scheme`) because `-derivedDataPath` needs a scheme; select the newest Xcode in `/Applications` (`DEVELOPER_DIR`) because the `macos-15` default, Xcode 16.4, cannot link the Godot 4.7.2 template symbols.
+- Not checked on a device: install and launch the IPA, visuals, audio, touch input, haptics, frame rate.

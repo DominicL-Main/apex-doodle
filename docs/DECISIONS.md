@@ -225,26 +225,41 @@ and every team, driver and track name is fictional. Details in `docs/ASSETS.md`.
 
 ## D-019 CI and IPA build
 
-`.github/workflows/ci.yml`:
+`.github/workflows/ci.yml` (repo `DominicL-Main/apex-doodle`, branch `main`):
 
-- `test` job on `ubuntu-24.04`, every push and pull request: installs the pinned
-  Godot binary with `tools/ci/install_godot.sh --bin-only`, imports the project,
-  runs the GUT suite (including the full-race test) and the headless race smoke
-  test.
-- `ios` job on `macos-15`, only on `main` and manual runs: installs Godot with
-  export templates, imports, exports the Xcode project with the `iOS` preset,
-  runs `xcodebuild` with code signing disabled, zips `Payload/<App>.app` into
-  `ApexDoodle-unsigned.ipa` and uploads it as an artifact.
+- `test` job on `ubuntu-24.04`, every push and pull request: installs the Linux
+  runtime libraries, then the pinned Godot binary with
+  `bash tools/ci/install_godot.sh --bin-only`, imports the project, runs the GUT
+  suite (including the full-race test) and the headless race smoke test.
+- `ios` job on `macos-15`, only on `main` and manual runs: selects the newest
+  Xcode in `/Applications` and exports `DEVELOPER_DIR` to later steps, installs
+  Godot with export templates, imports, exports the Xcode project with the `iOS`
+  preset, builds the exported shared scheme with `xcodebuild` and code signing
+  disabled, zips `Payload/<App>.app` into `ApexDoodle-unsigned.ipa` and uploads
+  it as the artifact `ApexDoodle-unsigned-ipa` (30-day retention).
 - Pinned versions: Godot 4.7.2-stable, export templates 4.7.2.stable, runner
   images `ubuntu-24.04` and `macos-15`, `actions/checkout@v4.4.0`,
   `actions/upload-artifact@v4.6.2`.
-- The workflow finds the exported `.xcodeproj` and built `.app` with `find`, so
-  it does not depend on the exact product name Godot gives the Xcode target.
+- The workflow finds the exported `.xcodeproj` and the built `.app` with `find`,
+  so it does not hard-code the product name. `xcodebuild` uses `-scheme` with
+  the project name (Godot exports a shared scheme) because `-derivedDataPath`
+  is rejected together with `-target`. Products land in
+  `build/derived/Build/Products/Release-iphoneos`.
+- The script is called with `bash tools/ci/install_godot.sh` because the
+  executable bit is lost on Windows checkouts.
+- Xcode selection: the `macos-15` image default is Xcode 16.4 (iOS 18.5 SDK).
+  The Godot 4.7.2 iOS template references symbols that exist only in the iOS 26
+  SDK (`CADynamicRange*`, `MTLTensorDomain`), so linking fails on 16.4. The
+  workflow picks the highest Xcode version found in `/Applications` (26.3 on
+  the first green run) instead of hard-coding a path.
 - Signing files and certificates are never committed. AltStore, SideStore or
   Sideloadly re-signs the unsigned IPA.
 - Why not the plan's starter container image: a third-party `godot-ci` tag for
   4.7.2 could not be confirmed, so the workflow downloads the official Godot
   release archives instead.
+- Verified on 2026-12-15: both jobs green; artifact `ApexDoodle-unsigned-ipa`
+  holds `ApexDoodle-unsigned.ipa` -> `Payload/ApexDoodle.app/` (arm64 binary,
+  `ApexDoodle.pck`, `Info.plist`, no `_CodeSignature`).
 
 ## D-020 Cameras
 
