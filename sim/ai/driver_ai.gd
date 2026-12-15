@@ -208,8 +208,9 @@ func compute_input(car: CarState, ctx: Dictionary) -> DriverInput:
 	if sc_active:
 		target_speed = minf(target_speed, float(ctx.get("sc_speed_limit", 46.0)))
 		# Hold station behind the car ahead under the safety car
-		if ahead != null and ahead_gap < 10.0:
-			target_speed = minf(target_speed, maxf(0.0, ahead.speed - (10.0 - ahead_gap) * 0.9))
+		var hold_gap: float = float(ctx.get("sc_gap_m", 10.0))
+		if ahead != null and ahead_gap < hold_gap:
+			target_speed = minf(target_speed, maxf(0.0, ahead.speed - (hold_gap - ahead_gap) * 0.9))
 
 	var overtaking: bool = false
 	var line_aim: float = 0.0

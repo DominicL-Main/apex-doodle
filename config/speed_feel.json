@@ -23,7 +23,5 @@
   "radial_blur": {"start_kmh": 220.0, "full_kmh": 320.0, "max_strength": 0.055, "samples": 6.0},
   "chromatic_aberration": {"start_kmh": 250.0, "full_kmh": 330.0, "max_strength": 0.006},
   "settings_levels": {"off": 0.0, "low": 0.45, "medium": 0.75, "high": 1.0},
-  "wheel_blur_kmh": 90.0,
-  "wheel_blur_alpha": 0.65,
   "vibration": {"min_kmh": 120.0, "max_kmh": 330.0, "amplitude": 0.012, "frequency": 38.0}
 }

@@ -45,6 +45,16 @@ var _tunnel_t: float = 0.0
 var _base_sun_energy: float = 1.0
 var _base_amb_energy: float = 0.6
 var _last_light_sig: String = ""
+var _last_player_gear: int = 1
+var _haptic_cd: float = 0.0
+
+# Adaptive quality (runtime only; the saved preset is restored after the race)
+var _adaptive_index: int = 1
+var _adaptive_base_index: int = 1
+var _adaptive_initialized: bool = false
+var _frame_ms: float = 0.0
+var _slow_time: float = 0.0
+var _fast_time: float = 0.0
 
 # Telemetry
 var _tel_top_kmh: float = 0.0
@@ -73,6 +83,15 @@ func configure(p_spec: Dictionary) -> void:
 		aids = CareerEngine.aid_flags(App.career)
 	var quality: Dictionary = App.preset()
 	var settings: Dictionary = App.settings
+	var feel_mult: float = float(App.speed_feel_cfg.get("speed_feel_multiplier", 1.0))
+	var q_order: Array = ["low", "medium", "high"]
+	_adaptive_base_index = maxi(0, q_order.find(str(settings.get("quality", "medium"))))
+	_adaptive_index = _adaptive_base_index
+	_adaptive_initialized = false
+	_slow_time = 0.0
+	_fast_time = 0.0
+	_last_player_gear = 1
+	_haptic_cd = 0.0
 
 	# ---- World
 	_build_environment(quality)
@@ -108,11 +127,11 @@ func configure(p_spec: Dictionary) -> void:
 	rig = CameraRig.new()
 	rig.name = "CameraRig"
 	add_child(rig)
-	rig.configure(App.speed_feel_cfg, str(settings.get("camera_mode", "chase")), 1.0, reduce_motion)
+	rig.configure(App.speed_feel_cfg, str(settings.get("camera_mode", "chase")), feel_mult, reduce_motion)
 	fx = SpeedEffects.new()
 	fx.name = "SpeedEffects"
 	add_child(fx)
-	fx.configure(App.speed_feel_cfg, fx_level, reduce_motion)
+	fx.configure(App.speed_feel_cfg, fx_level * feel_mult, reduce_motion)
 
 	# ---- HUD + touch controls
 	hud = RaceHud.new()
@@ -318,8 +337,12 @@ func _on_event(ev: StewardEvent) -> void:
 		if App.audio != null:
 			App.audio.call("sfx", "penalty", 1.15)
 	if ev.kind == "penalty" or ev.kind == "stop_go":
-		if ev.car_id == player_id and not ev.message.contains("GRID DROP") and App.audio != null:
-			App.audio.call("sfx", "penalty")
+		if ev.car_id == player_id and not ev.message.contains("GRID DROP"):
+			if App.audio != null:
+				App.audio.call("sfx", "penalty")
+				App.audio.call("pulse", 70)
+	elif ev.car_id == player_id and ev.type == "collision" and App.audio != null:
+		App.audio.call("pulse", 45)
 
 
 func _begin_finish() -> void:
@@ -377,6 +400,7 @@ func _finish() -> void:
 		}
 		if App.audio != null:
 			App.audio.call("set_race_active", false)
+		App.apply_graphics()
 		App.race_finished(payload)
 
 
@@ -404,6 +428,8 @@ func _process(delta: float) -> void:
 		hud.update_hud(session.snapshot, delta)
 	if not ps.is_empty():
 		_update_audio(ps, speed_kmh, delta)
+		_update_haptics(ps, delta)
+	_update_adaptive_quality(delta)
 	if _is_finishing and not _result_sent:
 		_finish_delay -= delta
 		if _finish_delay <= 0.0:
@@ -472,6 +498,78 @@ func _update_audio(ps: Dictionary, speed_kmh: float, _delta: float) -> void:
 	App.audio.call("set_race_audio", rpm, load, speed_frac, squeal, kerb, _tunnel_t)
 
 
+func _update_haptics(ps: Dictionary, delta: float) -> void:
+	if App.audio == null:
+		return
+	_haptic_cd = maxf(0.0, _haptic_cd - delta)
+	var gear: int = int(ps.get("gear", 1))
+	var shifted: bool = gear != _last_player_gear
+	_last_player_gear = gear
+	if _haptic_cd > 0.0 or _is_paused:
+		return
+	var speed: float = float(ps.get("speed", 0.0))
+	if bool(ps.get("on_kerb", false)) and float(ps.get("rumble", 0.0)) > 0.4 and speed > 8.0:
+		App.audio.call("pulse", 14)
+		_haptic_cd = 0.12
+	elif shifted and speed > 5.0:
+		App.audio.call("pulse", 18)
+		_haptic_cd = 0.15
+
+
+# ------------------------------------------------------------------ adaptive quality
+func _update_adaptive_quality(delta: float) -> void:
+	var cfg: Dictionary = App.quality_cfg.get("adaptive", {})
+	if not bool(cfg.get("enabled", true)) or not bool(App.settings.get("adaptive_quality", true)):
+		return
+	if _is_paused or _result_sent or session == null or session.phase == "grid":
+		return
+	var ms: float = delta * 1000.0
+	if ms <= 0.0:
+		return
+	if not _adaptive_initialized:
+		_adaptive_initialized = true
+		_frame_ms = ms
+		return
+	_frame_ms = lerpf(_frame_ms, ms, 0.05)
+	var target: float = float(cfg.get("target_frame_ms", 20.0))
+	if _frame_ms > target:
+		_slow_time += delta
+		_fast_time = 0.0
+	elif _frame_ms < target * 0.8:
+		_fast_time += delta
+		_slow_time = 0.0
+	else:
+		_slow_time = maxf(0.0, _slow_time - delta * 0.5)
+		_fast_time = 0.0
+	var order: Array = ["low", "medium", "high"]
+	if _slow_time >= float(cfg.get("downgrade_after_s", 4.0)) and _adaptive_index > 0:
+		_adaptive_index -= 1
+		_slow_time = 0.0
+		_fast_time = 0.0
+		_apply_runtime_quality(str(order[_adaptive_index]))
+	elif _fast_time >= float(cfg.get("upgrade_after_s", 12.0)) and _adaptive_index < _adaptive_base_index:
+		_adaptive_index += 1
+		_slow_time = 0.0
+		_fast_time = 0.0
+		_apply_runtime_quality(str(order[_adaptive_index]))
+
+
+## Drops or raises render scale, frame cap and speed-effect strength at runtime.
+## Shadow cascades, view distance and prop density are fixed when the race scene is built.
+func _apply_runtime_quality(preset_name: String) -> void:
+	var presets: Dictionary = App.quality_cfg.get("presets", {})
+	var preset: Dictionary = presets.get(preset_name, presets.get("medium", {}))
+	var vp: Viewport = get_viewport()
+	if vp != null:
+		vp.scaling_3d_scale = float(preset.get("render_scale", 1.0))
+	Engine.max_fps = maxi(30, int(preset.get("fps_cap", 60)))
+	if fx != null:
+		var feel: float = float(App.speed_feel_cfg.get("speed_feel_multiplier", 1.0))
+		fx.configure(App.speed_feel_cfg, _effects_level(preset, App.settings) * feel, bool(App.settings.get("reduce_motion", false)))
+	if hud != null:
+		hud.show_big("QUALITY: %s" % preset_name.to_upper(), UIKit.COL_TEAL, 1.6)
+
+
 # ------------------------------------------------------------------ controls
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
@@ -531,12 +629,14 @@ func request_pit(compound: String) -> void:
 func _on_restart() -> void:
 	if App.audio != null:
 		App.audio.call("set_race_active", false)
+	App.apply_graphics()
 	App.show_screen("race")
 
 
 func _on_quit() -> void:
 	if App.audio != null:
 		App.audio.call("set_race_active", false)
+	App.apply_graphics()
 	if payload_mode == "career":
 		App.show_screen("race_weekend")
 	else:

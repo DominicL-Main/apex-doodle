@@ -1,9 +1,11 @@
 # Apex Doodle - Tuning Guide
 
-Every gameplay and presentation number lives in `config/*.json` (and per-track
-numbers in `tracks/*.json`). Code in `sim/` and `game/` reads these values; it
-does not hard-code tuning constants. Change a value, re-run the checks below and
-record what you learned in the "Change log" at the end of this file.
+Every gameplay tunable lives in `config/*.json` (and per-track numbers in
+`tracks/*.json`): physics, AI, rules, tyres, career, shop, speed feel, quality
+presets and session pacing. Code in `sim/` and `game/` reads these values.
+Presentation constants that are not tunables (mesh sizes, HUD layout, UI timings)
+stay in code. Change a value, re-run the checks below and record what you
+learned in the "Change log" at the end of this file.
 
 ## Quick workflow
 
@@ -90,7 +92,8 @@ the AI strategy.
 | `blue_flag.{yield_seconds, warning_first, penalty_seconds, trigger_gap_m}` | 4, true, 5, 30 | Lapped cars must yield within 4 s. |
 | `mandatory_tyres.{min_race_laps, compounds_required, penalty_seconds}` | 3, 2, 10 | Races of 3+ laps must use two compounds. |
 | `repeat_offender.{points_threshold, grid_drop}` | 12, 5 | Grid drop at season level (also `career.json`). |
-| `safety_car.{enabled, stopped_speed_mps, stopped_seconds_yellow, stopped_seconds_sc, big_crash_impulse, speed_factor, max_speed_mps, bunch_gap_m, clear_seconds, min_sc_seconds}` | true, 4, 1, 4, 16000, 0.7, 46, 35, 3, 12 | When a stopped car or big crash deploys the safety car, field speed, bunching gap, minimum duration. |
+| `safety_car.{enabled, stopped_speed_mps, stopped_seconds_yellow, stopped_seconds_sc, big_crash_impulse, max_speed_mps, bunch_gap_m, clear_seconds, min_sc_seconds}` | true, 4, 1, 4, 16000, 46, 35, 3, 12 | Stopped-car trigger (speed and seconds), yellow flag delay, big-crash collision impulse trigger, AI speed cap and hold gap during the safety car period, track-clear delay, minimum safety car time. |
+| `session.{grid_spacing_m, grid_first_offset_m, pit_box_zone_m, pit_stop_speed_mps, stuck_recover_s, stuck_speed_mps, recover_speed_mps, recover_grace_s, light_interval_s, lights_hold_s}` | 8, 8, 9, 2.5, 6.0, 1.2, 10.0, 2.0, [0.72, 0.95], [0.7, 1.5] | Grid spacing and first slot, pit box zone and stop speed, marshal recovery timing and grace period, start light interval and hold range. | Keep `stuck_recover_s` (6 s) above `safety_car.stopped_seconds_sc` (4 s), so a stopped car brings out the safety car before the marshal moves it. |
 | `sectors` | 3 | Timing sectors per lap. |
 
 ## config/ai.json - opponent skill and strategy
@@ -131,10 +134,12 @@ the difficulty pace.
 | `starting_credits` | 500 |
 | `save_filename`, `backup_filename` | `career.json`, `career.bak.json` |
 
-Economy check: a starter-team season with good results earns roughly 20k-35k
-credits, about 2-3 cosmetics; a top-team season with wins earns 80k+, about 10
-cosmetics. Adjust `prize_money`, `bonuses` or `config/shop.json` prices to move
-this.
+Economy target (plan Section 10.4; a rough estimate from the tables, not checked
+by an automated test): a starter-team season with good results should afford
+about 2-3 cosmetics and a top-team season about 10. With 8 races, prize money
+of roughly 1.5k-3k per race plus occasional win and podium bonuses puts a strong
+starter season near 20k-35k credits and a top seat above 80k. Adjust
+`prize_money`, `bonuses` or `config/shop.json` prices to move this.
 
 ## config/shop.json - 38 items
 
@@ -150,8 +155,9 @@ colour/slot value used by the garage and car visuals. Effect types
 
 ## config/speed_feel.json - sense of speed
 
-- `speed_feel_multiplier` (1.0) scales the whole effect. Godot's "Speed" slider
-  in Settings scales it too.
+- `speed_feel_multiplier` (1.0) scales the camera speed-feel level and the
+  speed-effect strength together. The "Speed effects" setting in Settings picks
+  the level (Off 0.0, Low 0.45, Medium 0.75, High 1.0) on top of it.
 - `fov.{min_deg, max_deg, start_kmh, full_kmh, smooth}`: 62 to 88 degrees,
   starting at 100 km/h and full at 330 km/h.
 - `camera.*`: chase distance 5.6 m, height 1.75 m, pull-back 0.9 on
@@ -161,7 +167,7 @@ colour/slot value used by the garage and car visuals. Effect types
 - `vignette`, `speed_lines`, `radial_blur`, `chromatic_aberration`: strengths and
   speed windows for the single full-screen shader pass.
 - `settings_levels`: off 0.0, low 0.45, medium 0.75, high 1.0.
-- `wheel_blur_kmh` 90, `wheel_blur_alpha` 0.65, `vibration` for haptic/rumble feel.
+- `vibration` feeds the camera rig's high-speed vibration effect. Wheel blur is not rendered (see `docs/PROGRESS.md`).
 
 ## config/quality.json - presets and adaptive quality
 
@@ -173,10 +179,14 @@ colour/slot value used by the garage and car visuals. Effect types
 | `speed_effects` | low | medium | high |
 | `view_distance_m` | 400 | 600 | 800 |
 | `prop_density` | 0.5 | 0.75 | 1.0 |
-| `max_particles` | 60 | 140 | 240 |
 
 `adaptive`: enabled, `target_frame_ms` 20.0, `downgrade_after_s` 4.0,
-`upgrade_after_s` 12.0.
+`upgrade_after_s` 12.0. During a race, a smoothed frame time above the target
+for `downgrade_after_s` drops one preset; `upgrade_after_s` below 80 percent of
+the target raises it again, up to the preset chosen in Settings. A step changes
+render scale, frame cap and speed-effect level at runtime (shadows, view
+distance and prop density stay as built at race start). The Settings preset is
+restored when the race ends.
 
 ## tracks/*.json - layout and look
 
@@ -190,8 +200,8 @@ to see length, minimum radius, pit entry/box/exit distance and samples.
 | Track | Length | Min corner radius | Pit entry / box / exit (s) | Pit span | Limit |
 | --- | --- | --- | --- | --- | --- |
 | Sunny Side Speedway (`sunny_side`, Easy) | 1268.8 m | 66.1 m | 1180.0 / 1237.1 / 22.8 m | 111.7 m | 60 km/h |
-| Twisty Creek (`twisty_creek`, Medium) | 1141.2 m | 21.5 m | from file `pit_lane` | - | 60 km/h |
-| Thunder Mile (`thunder_mile`, Hard) | 1456.3 m | 38.6 m | from file `pit_lane` | - | 60 km/h |
+| Twisty Creek (`twisty_creek`, Medium) | 1141.2 m | 21.5 m | 1101.3 / 1129.8 / 34.2 m | 74.2 m | 60 km/h |
+| Thunder Mile (`thunder_mile`, Hard) | 1456.3 m | 38.6 m | 1354.3 / 1419.9 / 29.1 m | 131.1 m | 60 km/h |
 
 ## Measured baselines (Godot 4.7.2 headless, default configs)
 
@@ -201,10 +211,11 @@ to see length, minimum radius, pit entry/box/exit distance and samples.
   differences).
 - Full AI race: 12 cars, Sunny Side, 3 laps, seed 2024 - all 12 finish, no
   NaN, no stuck car, lap times inside the tolerance band.
-- Time trial, Sunny Side, 1 lap, smoke autopilot: best lap 35.350 s.
-- Quick race (smoke, Sunny Side, 2 laps, 12 cars, one player pit stop):
-  finished in 1:26.333, top speed 264.8 km/h, average 114.0 km/h, 44.8
-  percent full throttle.
+- Time trial, Twisty Creek, 1 lap, smoke autopilot: best lap about 35.4 to
+  35.7 s.
+- Quick race (smoke, Sunny Side, 2 laps, 12 cars, one player pit stop): finish
+  around 1:26 to 1:32 depending on the random race seed; top speed 265 to
+  272 km/h; average about 114 km/h; 45 to 48 percent full throttle.
 
 ## Tools in `tools/`
 
@@ -226,4 +237,5 @@ Run a tool with `godot --headless --path . -s tools/<name>.gd`.
 | Date | Change | Result |
 | --- | --- | --- |
 | 2026-12-14 | Initial values from the plan and first headless calibration (braking margin, pit limiter, AI pace). | Top speed 299.7 km/h, braking 140.2 m, full AI race finishes 12/12, player pit stop clean. |
-| 2026-12-15 | Docs completed; no config value changed. Smoke test now drives a full player pit stop. | Quick race: 1:26.333, `pit_stops: 1`. Time trial: 35.350 s. |
+| 2026-12-15 | Docs completed; smoke test drives a full player pit stop. | Quick race ends with `pit_stops: 1`; time trial sets a record. |
+| 2026-12-15 | Audit fixes: stuck recovery now works (marshal waits `stuck_recover_s` 6 s, after the 4 s safety car trigger); yellow-flag overtakes ignore stopped, limping and just-recovered cars; `bunch_gap_m` and `big_crash_impulse` wired; session pacing moved to the `session` block; unused `speed_factor`, `wheel_blur_*`, `max_particles` removed. | 51 tests pass; smoke test 28 checks pass. |

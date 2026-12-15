@@ -32,8 +32,7 @@ func _init(rules_cfg: Dictionary, p_track: TrackModel) -> void:
 	for i in sectors:
 		sector_yellow[i] = false
 		sector_clear_timers[i] = 0.0
-	sc_speed_limit = minf(float(cfg.get("safety_car", {}).get("max_speed_mps", 46.0)),
-		float(cfg.get("safety_car", {}).get("max_speed_mps", 46.0)))
+	sc_speed_limit = float(cfg.get("safety_car", {}).get("max_speed_mps", 46.0))
 
 
 func reset() -> void:

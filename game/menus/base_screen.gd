@@ -72,7 +72,7 @@ func _build_frame() -> void:
 
 func add_header(title_text: String, subtitle: String = "", back_screen: String = "", back_text: String = "Back") -> void:
 	if back_screen != "":
-		var back := UIKit.button("◀ " + back_text, false, UIKit.COL_YELLOW, 19)
+		var back := UIKit.button("< " + back_text, false, UIKit.COL_YELLOW, 19)
 		back.custom_minimum_size = Vector2(120, 46)
 		back.pressed.connect(func() -> void:
 			if App.audio != null:

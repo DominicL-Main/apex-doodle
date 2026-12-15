@@ -8,8 +8,7 @@
       "shadow_distance_m": 0.0,
       "speed_effects": "low",
       "view_distance_m": 400.0,
-      "prop_density": 0.5,
-      "max_particles": 60
+      "prop_density": 0.5
     },
     "medium": {
       "render_scale": 0.85,
@@ -19,8 +18,7 @@
       "shadow_distance_m": 80.0,
       "speed_effects": "medium",
       "view_distance_m": 600.0,
-      "prop_density": 0.75,
-      "max_particles": 140
+      "prop_density": 0.75
     },
     "high": {
       "render_scale": 1.0,
@@ -30,8 +28,7 @@
       "shadow_distance_m": 120.0,
       "speed_effects": "high",
       "view_distance_m": 800.0,
-      "prop_density": 1.0,
-      "max_particles": 240
+      "prop_density": 1.0
     }
   },
   "adaptive": {

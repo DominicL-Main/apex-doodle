@@ -68,11 +68,22 @@
     "stopped_seconds_yellow": 1.0,
     "stopped_seconds_sc": 4.0,
     "big_crash_impulse": 16000.0,
-    "speed_factor": 0.7,
     "max_speed_mps": 46.0,
     "bunch_gap_m": 35.0,
     "clear_seconds": 3.0,
     "min_sc_seconds": 12.0
+  },
+  "session": {
+    "grid_spacing_m": 8.0,
+    "grid_first_offset_m": 8.0,
+    "pit_box_zone_m": 9.0,
+    "pit_stop_speed_mps": 2.5,
+    "stuck_recover_s": 6.0,
+    "stuck_speed_mps": 1.2,
+    "recover_speed_mps": 10.0,
+    "recover_grace_s": 2.0,
+    "light_interval_s": [0.72, 0.95],
+    "lights_hold_s": [0.7, 1.5]
   },
   "sectors": 3
 }

@@ -327,7 +327,7 @@ func _item_row(it: Dictionary) -> PanelContainer:
 	if int(st.max_level) > 0:
 		var pips := ""
 		for i in int(st.max_level):
-			pips += "●" if i < int(st.level) else "○"
+			pips += "#" if i < int(st.level) else "-"
 		top.add_child(UIKit.chip("LVL %d/%d  %s" % [int(st.level), int(st.max_level), pips], UIKit.COL_TEAL, 12))
 	elif bool(st.owned) and etype not in ["race_prep", "appeal_extra"]:
 		top.add_child(UIKit.chip("OWNED", UIKit.COL_GREEN, 12))

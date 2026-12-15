@@ -14,6 +14,16 @@ const GRID_SPACING_M: float = 8.0
 const GRID_FIRST_OFFSET_M: float = 8.0
 const PIT_BOX_ZONE_M: float = 9.0
 
+# Session pacing values. Loaded from rules.json "session"; the constants above are fallbacks.
+var grid_spacing_m: float = GRID_SPACING_M
+var grid_first_offset_m: float = GRID_FIRST_OFFSET_M
+var pit_box_zone_m: float = PIT_BOX_ZONE_M
+var pit_stop_speed_mps: float = 2.5
+var stuck_recover_s: float = 6.0
+var stuck_speed_mps: float = 1.2
+var recover_speed_mps: float = 10.0
+var recover_grace_s: float = 2.0
+
 var config: Dictionary = {}
 var car_cfg: Dictionary = {}
 var tyres_cfg: Dictionary = {}
@@ -78,8 +88,19 @@ func _init(p_config: Dictionary, p_track: TrackModel, p_grid: Array, p_seed: int
 	strictness = str(race_settings.get("strictness", "standard"))
 	auto_pit = bool(race_settings.get("auto_pit", true))
 	max_race_time = float(total_laps) * 170.0 + 150.0
-	light_interval = rng.randf_range(0.72, 0.95)
-	lights_hold = rng.randf_range(0.7, 1.5)
+	var sess_cfg: Dictionary = rules_cfg.get("session", {})
+	grid_spacing_m = float(sess_cfg.get("grid_spacing_m", GRID_SPACING_M))
+	grid_first_offset_m = float(sess_cfg.get("grid_first_offset_m", GRID_FIRST_OFFSET_M))
+	pit_box_zone_m = float(sess_cfg.get("pit_box_zone_m", PIT_BOX_ZONE_M))
+	pit_stop_speed_mps = float(sess_cfg.get("pit_stop_speed_mps", 2.5))
+	stuck_recover_s = float(sess_cfg.get("stuck_recover_s", 6.0))
+	stuck_speed_mps = float(sess_cfg.get("stuck_speed_mps", 1.2))
+	recover_speed_mps = float(sess_cfg.get("recover_speed_mps", 10.0))
+	recover_grace_s = float(sess_cfg.get("recover_grace_s", 2.0))
+	var li_range: Array = sess_cfg.get("light_interval_s", [0.72, 0.95])
+	var lh_range: Array = sess_cfg.get("lights_hold_s", [0.7, 1.5])
+	light_interval = rng.randf_range(float(li_range[0]), float(li_range[1]))
+	lights_hold = rng.randf_range(float(lh_range[0]), float(lh_range[1]))
 
 	stewards = Stewards.new(rules_cfg, strictness)
 	race_control = RaceControl.new(rules_cfg, track)
@@ -124,7 +145,7 @@ func _init(p_config: Dictionary, p_track: TrackModel, p_grid: Array, p_seed: int
 		car.ers_energy = float(car_cfg.get("ers", {}).get("start_energy", 0.6))
 		car.setup_drag(car_cfg)
 		car.grid_pos = int(entry.get("grid_pos", cars.size()))
-		var start_dist: float = track.length - GRID_FIRST_OFFSET_M - float(car.grid_pos) * GRID_SPACING_M
+		var start_dist: float = track.length - grid_first_offset_m - float(car.grid_pos) * grid_spacing_m
 		car.s = track.wrap_s(start_dist)
 		car.laps_done = 0
 		car.started_lap = false
@@ -306,6 +327,7 @@ func _ai_context(car: CarState, grid_phase: bool) -> Dictionary:
 		"dt": DT, "tick": tick, "phase": "grid" if grid_phase else "racing",
 		"cars": cars, "track": track, "total_laps": total_laps,
 		"sc_active": race_control.sc_active, "sc_speed_limit": race_control.sc_speed_limit,
+		"sc_gap_m": float(rules_cfg.get("safety_car", {}).get("bunch_gap_m", 10.0)),
 		"blue_flag": car.blue_flag, "cruise": car.finished, "race_time": race_time,
 	}
 
@@ -375,6 +397,8 @@ func _compute_aero_effects() -> void:
 
 func _step_car(car: CarState, inp: DriverInput, dt: float) -> void:
 	car.last_wall_impact = 0.0
+	if car.recovery_grace > 0.0:
+		car.recovery_grace = maxf(0.0, car.recovery_grace - dt)
 	if car.pit_stop_active:
 		car.pit_stop_timer -= dt
 		car.vel = Vector2.ZERO
@@ -411,7 +435,6 @@ func _step_car(car: CarState, inp: DriverInput, dt: float) -> void:
 	if bool(phys.wall_hit):
 		car.last_wall_impact = float(phys.impact)
 	car.in_yellow_sector = race_control.is_sector_yellow(car.s)
-	car.stuck_timer = 0.0
 
 	# --- Pit lane entry, box stop and exit
 	if phase == "racing":
@@ -429,7 +452,7 @@ func _step_car(car: CarState, inp: DriverInput, dt: float) -> void:
 			var span: float = float(track.pit.span_len)
 			if not car.pit_stop_active and not car.pit_stopped_this_visit:
 				var box_delta: float = wrapf(car.s - float(track.pit.box_s), -track.length * 0.5, track.length * 0.5)
-				if absf(box_delta) < PIT_BOX_ZONE_M and car.speed < 2.5:
+				if absf(box_delta) < pit_box_zone_m and car.speed < pit_stop_speed_mps:
 					_begin_pit_stop(car)
 			if car.in_pit and not car.pit_stop_active:
 				if d_prev <= span and d_now > span and (d_now - d_prev) < 100.0:
@@ -463,10 +486,12 @@ func _step_car(car: CarState, inp: DriverInput, dt: float) -> void:
 
 	# --- Automatic recovery when stuck (marshal pulls the car back on track)
 	if phase == "racing" and not car.in_pit and not car.pit_stop_active:
-		if car.speed < 1.2:
+		if car.speed < stuck_speed_mps:
 			car.stuck_timer += dt
-		if car.stuck_timer > 3.0:
-			_recover_car(car)
+			if car.stuck_timer > stuck_recover_s:
+				_recover_car(car)
+		else:
+			car.stuck_timer = 0.0
 
 
 func _begin_pit_stop(car: CarState) -> void:
@@ -538,11 +563,12 @@ func _recover_car(car: CarState) -> void:
 	car.pos = Vector2(p.x, p.z)
 	car.lateral = 0.0
 	car.heading = atan2(dir.y, dir.x)
-	car.vel = dir * 10.0
+	car.vel = dir * recover_speed_mps
 	car.yaw_rate = 0.0
-	car.speed = 10.0
+	car.speed = recover_speed_mps
 	car.track_index = track.nearest_index(car.pos.x, car.pos.y)
 	car.stuck_timer = 0.0
+	car.recovery_grace = recover_grace_s
 	car.surface = "asphalt"
 	car.on_kerb = false
 	car.rumble = 0.0
@@ -598,6 +624,8 @@ func _resolve_collisions() -> void:
 						"curvature": track.curvature_at(front.s),
 					}
 					stewards.on_collision(info, self)
+					if impulse >= float(rules_cfg.get("safety_car", {}).get("big_crash_impulse", 16000.0)):
+						race_control.deploy_safety_car(self)
 			# Push the cars' state back onto the track frame.
 			for car_obj in [a, b]:
 				var c: CarState = car_obj
@@ -677,11 +705,14 @@ func _update_order(order_before: Array) -> void:
 			var old_i: int = int(prev_rank.get(car.id, i))
 			if i < old_i and not car.in_pit and not car.finished:
 				var yellow_overtake: bool = car.in_yellow_sector
+				var min_pass_speed: float = float(rules_cfg.get("safety_car", {}).get("stopped_speed_mps", 4.0))
 				for j in range(i + 1, old_i + 1):
 					var passed: CarState = order[j]
 					if not passed.in_pit and not passed.finished:
 						car.overtakes += 1
-						if passed.in_yellow_sector and yellow_overtake:
+						# Passing a stopped, limping or just-recovered car is not a yellow-flag overtake.
+						var passed_at_pace: bool = passed.speed >= min_pass_speed and passed.recovery_grace <= 0.0
+						if passed.in_yellow_sector and yellow_overtake and passed_at_pace:
 							stewards.on_yellow_overtake(car, self)
 							yellow_overtake = false
 

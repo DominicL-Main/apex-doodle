@@ -102,6 +102,7 @@ var blue_flag: bool = false
 var in_yellow_sector: bool = false
 var wrong_way: bool = false
 var stuck_timer: float = 0.0
+var recovery_grace: float = 0.0   # seconds left after a marshal recovery
 var last_pos: int = 1
 var pace_mod: float = 1.0
 var finish_cooldown: bool = false

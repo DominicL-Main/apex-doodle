@@ -21,7 +21,7 @@ construction. All teams, drivers, tracks and sponsors are fictional.
 | Engine, tyre and wind noise | `game/audio/audio_manager.gd` | Synthesized live with `AudioStreamGenerator` at 22.05 kHz: harmonic engine tied to RPM and load, filtered noise for tyres and wind, squeal and kerb rumble. |
 | Sound effects | `game/audio/audio_manager.gd` | Generated `AudioStreamWAV` samples: `click`, `beep`, `go`, `penalty`, `lap`, `chime`, `fanfare`, `thud`, `pit` (pit gun), `whoosh`. |
 | Menu music | `game/audio/audio_manager.gd` | A generated looping tune made from synthesized notes (`_make_music`). |
-| Haptics | `game/audio/audio_manager.gd` | `Input.vibrate_handheld()` pulses (`pulse(ms)`) for kerbs, gear shifts, impacts, penalties and throttle detents. |
+| Haptics | `game/audio/audio_manager.gd` | `Input.vibrate_handheld()` pulses (`pulse(ms)`, mobile only) for throttle detents, kerbs, gear shifts, collisions and the player's own penalties. |
 
 `assets/models/`, `assets/textures/` and `assets/audio/` exist but are empty.
 They are reserved for future glTF models, textures and recorded audio.
@@ -64,6 +64,9 @@ They are reserved for future glTF models, textures and recorded audio.
 - **Models**: cars and props are procedural block shapes. No glTF models yet.
 - **Audio**: no recorded music or voice; the menu loop is simple and
   synthesized.
+- **Effects**: there are no particle systems. Tyre smoke, sparks, confetti and
+  victory donuts are shop items without a visual effect yet. Wheel blur and skid
+  marks are not rendered.
 - **Visual review**: the art has been built and parsed headless but has not
   been looked at on a device or in the editor with a GPU. Expect a visual pass
   after the first successful IPA install.

@@ -19,10 +19,17 @@ with one test for the save store.
 
 ## D-003 Orientation and controls
 
-Confirmed from the plan: **landscape, two thumbs**. The right thumb pedal is an
-analog slider (0 to 100 percent throttle, brake on the other half). The left
-thumb steers with a touch slider. Tilt steering and a steering-buttons mode are
-offered in Settings. Touch input is sampled every frame and held for the next
+Confirmed from the plan: **landscape, two thumbs**. Screen layout:
+
+- Left thumb: steering on the left side of the screen. Settings can switch to
+  tilt steering or left/right steering buttons.
+- Right thumb: analog throttle slider on the right edge (0 to 100 percent), a
+  brake button below and left of it, and an ERS hold button above the brake.
+
+Brake choice (plan Section 5.1): the brake is a **full-brake button** (press and
+hold). Its pedal value ramps from 0 to 1 in about 0.05 s (rate 18 per second)
+and falls back at 14 per second, so it is not pressure sensitive and has no
+hold-duration curve. Touch input is sampled every frame and held for the next
 fixed simulation step.
 
 ## D-004 Deterministic simulation
@@ -98,6 +105,9 @@ a target life (`pit_life_m`). Wear has a linear part and a grip cliff after
   `pit_stop_variance_s` (2.2 to 2.9 s). The car leaves with the selected compound.
 - AI cars pull to the pit-side edge before the entry, slow to the limit before
   the line and stop in the box.
+- The pit box zone (9 m), the stop speed threshold (2.5 m/s), grid spacing
+  (8 m), start light timings and marshal recovery timings are read from the
+  `session` block of `config/rules.json`.
 
 ## D-012 Stewards
 
@@ -115,6 +125,10 @@ a target life (`pit_life_m`). Wear has a linear part and a grip cliff after
 - Corner cutting, yellow-flag overtaking, blue-flag ignoring, mandatory tyre
   compounds (10 s when a race of 3+ laps uses fewer than 2 compounds), repeat
   offender grid drop.
+- Yellow-flag overtakes: a pass counts as an overtake under yellow only when
+  the passed car is moving at or above `safety_car.stopped_speed_mps` (4 m/s)
+  and is not in its recovery grace period. Passing a stopped, limping or
+  just-recovered car does not give a penalty.
 - All penalties are finalized in `finish_race()` and shown in results.
 
 ## D-013 AI drivers
@@ -126,6 +140,22 @@ aggression, error probability, overtake willingness, tyre management and
 rubber band. AI cars start with a reaction delay, overtake and defend, avoid
 slower cars, obey yellow and blue flags, use ERS and DRS, and follow a pit
 strategy (wear threshold, preferred compounds).
+
+Safety car period (`sim/rules/race_control.gd`): this is a virtual safety car,
+not a physical car on the track. It deploys when a car stays below 4 m/s for 4 s
+or when a collision impulse reaches `safety_car.big_crash_impulse`, flags every
+sector yellow, caps the AI target speed at `safety_car.max_speed_mps` (46 m/s),
+and makes AI cars hold station behind the car ahead with `safety_car.bunch_gap_m`
+(35 m). It is called in after the track is clear for `clear_seconds` and the
+period has lasted `min_sc_seconds` (12 s), then ends when the safety car crosses
+the start/finish line and the green flag is shown.
+
+Stuck car recovery: a car slower than `stuck_speed_mps` (1.2 m/s) for
+`stuck_recover_s` (6 s) while not in the pit lane is placed back on the centre
+line at `recover_speed_mps` (10 m/s). The recovery waits longer than the safety
+car trigger (4 s), so a stopped car brings out the safety car first. For
+`recover_grace_s` (2 s) after a recovery, passing that car under yellow is not
+penalised.
 
 ## D-014 Career mode
 
@@ -142,8 +172,10 @@ strategy (wear threshold, preferred compounds).
   seasons get reduced-pay renewal or lower-team offers only.
 - Between seasons: team ratings drift with momentum, a regulation shake-up
   happens every 3 seasons, AI drivers move between teams.
-- Shop: 38 items across all plan categories. Cosmetics change helmet, livery
-  accent, rims, tyre sidewall, exhaust flame, smoke and celebration styles.
+- Shop: 38 items across all plan categories. Cosmetics change helmet colour,
+  livery accent, rims, tyre sidewall and exhaust flame colour. Smoke and
+  celebration items (smoke colours, confetti, victory donuts) are owned flags
+  only: they have no visual effect yet (see `docs/PROGRESS.md`).
   Driver development and team investment give small capped bonuses. Aids toggle
   HUD helpers. Free-play unlocks enable extra quick-race and time-trial options.
   Endgame items are tracked as owned purchases.
@@ -166,8 +198,11 @@ fresh career is used.
 
 Menus, HUD and controls are `Control` nodes built in GDScript. Only four scene
 files exist: `game/main.tscn`, `game/race/race_scene.tscn`,
-`game/race/car_view.tscn` and `tools/race_smoke.tscn`. UI strings are plain
-ASCII, so no font glyph gaps on iOS. One shared style helper is `game/ui_kit.gd`.
+`game/race/car_view.tscn` and `tools/race_smoke.tscn`. UI strings use ASCII plus
+the bullet (`•`), em dash (`—`) and guillemet (`»`) characters, which are in the
+default theme font. The arrow, filled circle and hollow circle glyphs that the
+font lacked were replaced with ASCII (`<`, `#`, `-`). One shared style helper is
+`game/ui_kit.gd`.
 
 ## D-017 Original art and audio only
 
@@ -222,26 +257,35 @@ pull-back on acceleration and look-into-corner come from
 `shaders/speed_effects.gdshader` does vignette, speed lines, radial blur and
 chromatic aberration in one full-screen pass. Strength scales with speed from
 `config/speed_feel.json` and with the Settings level (Off, Low, Medium, High).
-FOV and camera shake are driven by the same file.
+FOV and camera shake are driven by the same file. `speed_feel_multiplier`
+scales the camera level and the speed-effect strength together.
 
 ## D-022 Quality presets and adaptive quality
 
 Low, Medium and High presets in `config/quality.json` set 3D render scale
 (0.70 / 0.85 / 1.00), frame cap (60 / 60 / 120), shadows (blob / 1 cascade 80 m /
-2 cascades 120 m), speed effects, view distance, prop density and particle cap.
-Adaptive quality drops one preset when the frame time stays above
-`target_frame_ms` (20 ms) for 4 s and raises it again after 12 s of headroom.
-The 3D buffer uses bilinear scaling because Godot 4.7 has no FSR1
+2 cascades 120 m), speed effects, view distance and prop density. The 3D buffer
+uses bilinear scaling because Godot 4.7 has no FSR1
 (`SCALING_3D_MODE_BILINEAR`).
+
+Adaptive quality (toggle in Settings, `adaptive` block in `config/quality.json`):
+during a race the scene keeps a smoothed frame time. If it stays above
+`target_frame_ms` (20 ms) for `downgrade_after_s` (4 s), the game steps down one
+preset. After `upgrade_after_s` (12 s) below 80 percent of the target it steps
+back up, never above the preset chosen in Settings. A step changes the 3D
+render scale, the frame cap and the speed-effect level at runtime and shows a
+short `QUALITY: LOW` / `MEDIUM` / `HIGH` banner. Shadow cascades, view distance
+and prop density are fixed when the race scene is built. The Settings preset is
+restored when the race ends or is left.
 
 ## D-023 Audio and haptics
 
 `game/audio/audio_manager.gd` synthesizes everything at 22.05 kHz: engine and
 tyre/wind noise through `AudioStreamGenerator`, one-shot effects (beeps, thuds,
 pit gun, penalty, fanfare, clicks) and a menu music loop as generated
-`AudioStreamWAV` streams. Haptics use `Input.vibrate_handheld()` for kerbs, gear
-shifts, impacts, penalties and throttle detents; they can be switched off in
-Settings.
+`AudioStreamWAV` streams. Haptics use `Input.vibrate_handheld()` on mobile
+devices for throttle detents, kerbs, gear shifts, collisions and the player's own
+penalties; they can be switched off in Settings.
 
 ## D-024 Open questions from the plan and how they were answered
 

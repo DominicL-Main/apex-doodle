@@ -37,10 +37,25 @@ jobs:
         run: godot --headless --path . --import
 
       - name: Run GUT unit tests and the full-race simulation test
-        run: godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit -glog=1
+        shell: bash
+        run: |
+          set -eo pipefail
+          godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit -glog=1 2>&1 | tee gut.log
+          if grep -q "SCRIPT ERROR" gut.log; then
+            echo "::error::GDScript errors were reported during the GUT run"
+            exit 1
+          fi
 
       - name: Run headless race smoke test (menus, quick race, time trial, career)
-        run: godot --headless --path . res://tools/race_smoke.tscn
+        shell: bash
+        run: |
+          set -eo pipefail
+          godot --headless --path . res://tools/race_smoke.tscn 2>&1 | tee smoke.log
+          grep -q "\[smoke\] ALL OK errors=0" smoke.log
+          if grep -q "SCRIPT ERROR" smoke.log; then
+            echo "::error::GDScript errors were reported during the smoke test"
+            exit 1
+          fi
 
   ios:
     name: Unsigned IPA (macOS)
