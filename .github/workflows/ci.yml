@@ -67,6 +67,42 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v4.4.0
 
+      - name: Select the newest Xcode
+        run: |
+          set -euo pipefail
+          best_dir=""
+          best_label=""
+          best_major=0
+          best_minor=0
+          best_patch=0
+          for app in /Applications/Xcode*.app; do
+            dev="${app}/Contents/Developer"
+            [[ -d "${dev}" ]] || continue
+            ver="$(DEVELOPER_DIR="${dev}" xcodebuild -version 2>/dev/null | awk '/^Xcode /{print $2; exit}' || true)"
+            [[ -n "${ver}" ]] || continue
+            major="$(cut -d. -f1 <<<"${ver}")"
+            minor="$(cut -d. -f2 <<<"${ver}") "
+            minor="${minor// /}"
+            patch="$(cut -d. -f3 <<<"${ver}") "
+            patch="${patch// /}"
+            minor="${minor:-0}"
+            patch="${patch:-0}"
+            echo "Found ${app}: Xcode ${ver}"
+            if (( major > best_major || (major == best_major && (minor > best_minor || (minor == best_minor && patch > best_patch))) )); then
+              best_dir="${dev}"
+              best_label="${app} (Xcode ${ver})"
+              best_major="${major}"
+              best_minor="${minor}"
+              best_patch="${patch}"
+            fi
+          done
+          if [[ -z "${best_dir}" ]]; then
+            echo "::error::No Xcode installation found in /Applications"
+            exit 1
+          fi
+          echo "Using ${best_label}"
+          echo "DEVELOPER_DIR=${best_dir}" >> "${GITHUB_ENV}"
+
       - name: Install Godot and export templates
         run: bash tools/ci/install_godot.sh
 
