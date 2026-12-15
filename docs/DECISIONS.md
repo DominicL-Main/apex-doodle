@@ -260,6 +260,12 @@ and every team, driver and track name is fictional. Details in `docs/ASSETS.md`.
 - Verified on 2026-12-15: both jobs green; artifact `ApexDoodle-unsigned-ipa`
   holds `ApexDoodle-unsigned.ipa` -> `Payload/ApexDoodle.app/` (arm64 binary,
   `ApexDoodle.pck`, `Info.plist`, no `_CodeSignature`).
+- Release `v1.0.0` on the Releases tab holds `ApexDoodle-unsigned.ipa` from
+  run 49449797600 (commit `8eda10c`), SHA-256
+  `804fb37da5af9d382f407c5734248e5e82fc090b293ab48fd52c5b0cbe917a74`. Release
+  assets can be downloaded without a GitHub login; Actions artifacts need one.
+  Publishing the release is manual: the workflow neither creates nor updates
+  releases.
 
 ## D-020 Cameras
 

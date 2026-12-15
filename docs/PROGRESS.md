@@ -11,7 +11,7 @@ Engine: Godot 4.7.2-stable (Mobile renderer), typed GDScript. Tests: GUT 9.7.1.
 | Simulation (`sim/`) | Complete for the single-player MVP | 51 GUT tests in 8 scripts, all green headless |
 | Game layer (`game/`) | Full menu flow, race scene, HUD, controls, audio, saves | Headless race smoke test (`tools/race_smoke.tscn`): quick race with pit stop, time trial, career race |
 | Art and audio | Procedural only: meshes built in code, toon shaders, synthesized audio | Runs headless; visuals and audio have NOT been checked on a device |
-| iOS export and CI | Verified on GitHub Actions | Push to `DominicL-Main/apex-doodle`: `test` job (Linux) and `ios` job (macOS, Xcode 26.3) green; artifact `ApexDoodle-unsigned-ipa` holds `Payload/ApexDoodle.app` with an arm64 binary, `ApexDoodle.pck` and no code signature. NOT installed on a device |
+| iOS export and CI | Verified on GitHub Actions | Push to `DominicL-Main/apex-doodle`: `test` job (Linux) and `ios` job (macOS, Xcode 26.3) green; artifact `ApexDoodle-unsigned-ipa` holds `Payload/ApexDoodle.app` with an arm64 binary, `ApexDoodle.pck` and no code signature; release `v1.0.0` on the Releases tab holds `ApexDoodle-unsigned.ipa`. NOT installed on a device |
 | Local multiplayer (M11, post-MVP) | Codec stub only | Snapshot codec tests |
 
 ## Milestones
@@ -44,7 +44,7 @@ Engine: Godot 4.7.2-stable (Mobile renderer), typed GDScript. Tests: GUT 9.7.1.
 
 ## What is stubbed or simplified
 
-- **iOS build**: CI builds an unsigned IPA artifact (`ApexDoodle-unsigned-ipa`) on every push to `main` and on manual runs. It has NOT been installed or launched on a device or simulator. The preset still has a placeholder team ID and bundle identifier (`com.example.apexdoodle`), and the app has no 1024x1024 icon yet.
+- **iOS build**: CI builds an unsigned IPA artifact (`ApexDoodle-unsigned-ipa`) on every push to `main` and on manual runs. Release `v1.0.0` on the Releases tab holds the `ApexDoodle-unsigned.ipa` from the green run (commit `8eda10c`). It has NOT been installed or launched on a device or simulator. The preset still has a placeholder team ID and bundle identifier (`com.example.apexdoodle`), and the app has no 1024x1024 icon yet.
 - **App icon and launch screen**: only `icon.svg` exists. No 1024x1024 icon set and no launch storyboard image yet; the preset uses the project icon and a plain background colour.
 - **Audio**: everything is synthesized at runtime, so there are no recorded music tracks or voice lines.
 - **Car and track visuals**: one shared procedural car shape (colours per team and cosmetics) and no glTF models. `assets/models`, `assets/textures` and `assets/audio` are empty and reserved for later.
@@ -58,7 +58,7 @@ Engine: Godot 4.7.2-stable (Mobile renderer), typed GDScript. Tests: GUT 9.7.1.
 
 ## What is next
 
-1. Download the `ApexDoodle-unsigned-ipa` artifact from the latest green run on `main` (Actions -> CI -> Artifacts), unzip it and sideload `ApexDoodle-unsigned.ipa` with AltStore, SideStore or Sideloadly.
+1. Download `ApexDoodle-unsigned.ipa` from the Releases tab (release `v1.0.0`, no GitHub login needed) or from the `ApexDoodle-unsigned-ipa` artifact on the latest green run on `main` (Actions -> CI -> Artifacts), then sideload it with AltStore, SideStore or Sideloadly.
 2. Check visuals, audio, touch input, haptics and frame rate on a real iPhone. Tune `config/speed_feel.json`, `config/quality.json` and `config/ai.json` from that feedback.
 3. Add an app icon set and a launch storyboard.
 4. Optional: telemetry replay, more car shapes, M11 LAN multiplayer on top of the snapshot codec.
@@ -94,4 +94,5 @@ Repo: https://github.com/DominicL-Main/apex-doodle (branch `main`).
 - `ios` job (Unsigned IPA (macOS), runner `macos-15`, Xcode 26.3): green. Exported the Xcode project with the `iOS` preset, built the app with `CODE_SIGNING_ALLOWED=NO`, packaged `ApexDoodle-unsigned.ipa`.
 - Artifact `ApexDoodle-unsigned-ipa` (24.9 MB): contains `ApexDoodle-unsigned.ipa` -> `Payload/ApexDoodle.app/` with `ApexDoodle` (arm64 Mach-O, about 86 MB), `ApexDoodle.pck` (478 KB, `GDPC`), `Info.plist` (`CFBundleIdentifier=com.example.apexdoodle`, `MinimumOSVersion=17.0`, iPhone only), `PrivacyInfo.xcprivacy`, app icons and launch screen; no `_CodeSignature` folder (unsigned).
 - Workflow fixes found on the first runs: call `install_godot.sh` with `bash` (the executable bit is lost on Windows checkouts); install the Linux libraries before downloading Godot; build with the exported shared scheme (`-scheme`) because `-derivedDataPath` needs a scheme; select the newest Xcode in `/Applications` (`DEVELOPER_DIR`) because the `macos-15` default, Xcode 16.4, cannot link the Godot 4.7.2 template symbols.
+- Release `v1.0.0` (https://github.com/DominicL-Main/apex-doodle/releases/tag/v1.0.0) holds `ApexDoodle-unsigned.ipa` (25,039,887 bytes, SHA-256 `804fb37da5af9d382f407c5734248e5e82fc090b293ab48fd52c5b0cbe917a74`), attached from run 49449797600 (commit `8eda10c`). Release assets download without a GitHub login. A later push to `main` does not update the release.
 - Not checked on a device: install and launch the IPA, visuals, audio, touch input, haptics, frame rate.
