@@ -1,0 +1,77 @@
+{
+  "id": "thunder_mile",
+  "name": "Thunder Mile",
+  "description": "A long straight that ends in a brutal braking zone, a banked sweeper, a hilltop kink and a tunnel.",
+  "difficulty": "Hard",
+  "sample_spacing_m": 2.0,
+  "start_index": 0,
+  "control_points": [
+    {"x": 0, "y": 0.0, "z": 0, "width": 14.5, "banking": 0},
+    {"x": 130, "y": 0.0, "z": 0, "width": 14.5, "banking": 0},
+    {"x": 255, "y": 0.0, "z": 0, "width": 14.5, "banking": 0},
+    {"x": 305, "y": 0.3, "z": 8, "width": 14.5, "banking": 2},
+    {"x": 338, "y": 1.0, "z": 36, "width": 14.5, "banking": 6},
+    {"x": 346, "y": 1.6, "z": 76, "width": 14.5, "banking": 7},
+    {"x": 346, "y": 2.3, "z": 124, "width": 14.5, "banking": 4},
+    {"x": 329, "y": 2.9, "z": 172, "width": 14.5, "banking": 6},
+    {"x": 292, "y": 3.4, "z": 203, "width": 14.5, "banking": 9},
+    {"x": 238, "y": 3.7, "z": 212, "width": 14.5, "banking": 9},
+    {"x": 170, "y": 3.8, "z": 212, "width": 14.5, "banking": 2},
+    {"x": 110, "y": 3.6, "z": 214, "width": 14.5, "banking": 0},
+    {"x": 50, "y": 3.4, "z": 206, "width": 14.5, "banking": 0},
+    {"x": -10, "y": 3.4, "z": 222, "width": 14.5, "banking": 2},
+    {"x": -70, "y": 3.3, "z": 206, "width": 14.5, "banking": 0},
+    {"x": -140, "y": 3.2, "z": 208, "width": 14.5, "banking": 0},
+    {"x": -190, "y": 2.9, "z": 190, "width": 14.5, "banking": 5},
+    {"x": -228, "y": 2.3, "z": 152, "width": 14.5, "banking": 7},
+    {"x": -240, "y": 1.7, "z": 106, "width": 14.5, "banking": 6},
+    {"x": -240, "y": 1.0, "z": 70, "width": 14.5, "banking": 4},
+    {"x": -238, "y": 0.6, "z": 40, "width": 14.5, "banking": 4},
+    {"x": -222, "y": 0.3, "z": 14, "width": 14.5, "banking": 2},
+    {"x": -190, "y": 0.0, "z": 0, "width": 14.5, "banking": 0},
+    {"x": -95, "y": 0.0, "z": 0, "width": 14.5, "banking": 0}
+  ],
+  "kerb_segments": [
+    {"start_t": 0.185, "end_t": 0.265, "side": "both"},
+    {"start_t": 0.31, "end_t": 0.4, "side": "both"},
+    {"start_t": 0.49, "end_t": 0.645, "side": "both"},
+    {"start_t": 0.72, "end_t": 0.795, "side": "both"},
+    {"start_t": 0.805, "end_t": 0.895, "side": "both"}
+  ],
+  "drs_zones": [
+    {"start_t": 0.9, "end_t": 0.185}
+  ],
+  "pit_lane": {"entry_t": 0.93, "exit_t": 0.02, "box_t": 0.975, "side": "left", "gap": 2.0, "width": 6.0, "speed_limit_kph": 60.0, "ramp_m": 24.0},
+  "sectors": [0.0, 0.333, 0.667],
+  "runoff": {"kerb_width": 1.3, "grass_width": 6.0, "gravel_width": 8.0, "wall_offset": 1.2},
+  "gravel_ranges": [
+    {"start_t": 0.19, "end_t": 0.27, "side": "both"},
+    {"start_t": 0.49, "end_t": 0.645, "side": "both"},
+    {"start_t": 0.72, "end_t": 0.79, "side": "both"},
+    {"start_t": 0.8, "end_t": 0.9, "side": "both"}
+  ],
+  "decoration_anchors": [
+    {"t": 0.0, "type": "gantry", "side": "both", "offset": 0.0},
+    {"t": 0.2, "type": "gantry", "side": "both", "offset": 0.0},
+    {"t": 0.45, "type": "gantry", "side": "both", "offset": 0.0},
+    {"t": 0.72, "type": "gantry", "side": "both", "offset": 0.0},
+    {"t": 0.96, "type": "grandstand", "side": "right", "offset": 14.0, "length_m": 56.0},
+    {"t": 0.035, "type": "grandstand", "side": "right", "offset": 14.0, "length_m": 56.0},
+    {"t": 0.54, "type": "tunnel", "side": "both", "offset": 0.0, "length_m": 58.0},
+    {"t": 0.645, "type": "bridge", "side": "both", "offset": 0.0},
+    {"t": 0.795, "type": "bridge", "side": "both", "offset": 0.0}
+  ],
+  "environment": {
+    "sky_top": "#243b8f",
+    "sky_horizon": "#ffb86b",
+    "grass": "#48b757",
+    "asphalt": "#454a58",
+    "kerb_a": "#ff3b4e",
+    "kerb_b": "#fff7ec",
+    "barrier_a": "#ff7a1a",
+    "barrier_b": "#23253b",
+    "sun_energy": 1.1,
+    "ambient_energy": 0.62,
+    "fog_density": 0.0011
+  }
+}

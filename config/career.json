@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "season": {
+    "races_min": 6,
+    "races_default": 8,
+    "races_max": 10,
+    "laps": 3,
+    "grid_size": 12,
+    "teams": 6
+  },
+  "tracks": ["sunny_side", "twisty_creek", "thunder_mile"],
+  "track_names": ["Sunny Cup", "Creek Grand Prix", "Thunder Classic", "Sunset Sprint", "Canyon Dash", "Harbor Heroes", "Maple Melee", "Finale Fanfare", "Bonus Bash", "Grand Gala"],
+  "points": [25, 18, 15, 12, 10, 8, 6, 4, 2, 1],
+  "fastest_lap_point": 1,
+  "qualifying": {
+    "rating_weight": 0.85,
+    "driver_weight": 0.15,
+    "noise_std": 0.012,
+    "player_bonus": 0.004
+  },
+  "performance_weights": {
+    "standings": 0.4,
+    "teammate": 0.2,
+    "results": 0.15,
+    "clean_racing": 0.15,
+    "objective": 0.1
+  },
+  "hiring_thresholds": {"1": 88, "2": 75, "3": 60, "4": 45, "5": 30, "6": 0},
+  "max_rank_jump": 2,
+  "top_team_penalty_points_cap": {"1": 6, "2": 9},
+  "poor_season_score": 20,
+  "poor_renewal_multiplier": 0.8,
+  "poor_renewal_chance": 0.6,
+  "championship_bonus": [6000, 4000, 3000, 2200, 1800, 1500, 1200, 1000, 800, 700, 600, 500],
+  "objective_bonus_fraction": 0.5,
+  "repeat_offender_grid_drop": 5,
+  "max_offers": 3,
+  "prize_money": [12000, 9000, 7000, 5500, 4500, 3800, 3200, 2700, 2300, 2000, 1700, 1500],
+  "bonuses": {
+    "win": 2000,
+    "podium": 800,
+    "fastest_lap": 400,
+    "clean_race": 500,
+    "points_finish": 300
+  },
+  "clean_race_max_penalty_points": 0,
+  "fines": {"pit_speeding": 250, "collision": 400},
+  "sponsor_challenges": [
+    {"id": "overtake_3", "description": "Overtake 3 cars in a race", "reward": 600, "target": 3, "type": "overtakes"},
+    {"id": "clean_race", "description": "Finish a race with no penalties", "reward": 500, "target": 0, "type": "clean"},
+    {"id": "podium_finish", "description": "Finish on the podium", "reward": 700, "target": 3, "type": "position"},
+    {"id": "fastest_lap", "description": "Set the fastest lap of the race", "reward": 500, "target": 0, "type": "fastest_lap"}
+  ],
+  "sponsor_challenges_per_race": 1,
+  "team_investment": {
+    "max_levels": 3,
+    "cost": 6000,
+    "rating_gain_per_level": 1.5,
+    "renewal_bonus": 1000
+  },
+  "dev_training": {
+    "cost_per_level": 1500,
+    "max_level": 3,
+    "bonus_percent_per_level": 1.0,
+    "cap_percent": 3.0
+  },
+  "appeal": {"fee": 1200, "per_season": 2, "success_chance": 0.5, "compensation": 500},
+  "agent": {"cost": 5000, "salary_bonus": 0.12, "bonus_multiplier": 1.15, "extra_offer": true},
+  "regulation_shakeup_every": 3,
+  "team_rating_drift": 2.0,
+  "season_drift_momentum": 0.5,
+  "starting_credits": 500,
+  "save_filename": "career.json",
+  "backup_filename": "career.bak.json"
+}

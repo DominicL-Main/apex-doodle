@@ -1,0 +1,78 @@
+{
+  "strictness": {
+    "relaxed": {"extra_warnings": 1, "penalty_scale": 0.75},
+    "standard": {"extra_warnings": 0, "penalty_scale": 1.0},
+    "strict": {"extra_warnings": -1, "penalty_scale": 1.25}
+  },
+  "track_limits": {
+    "warnings_before_penalty": 2,
+    "penalty_seconds": 5.0,
+    "cooldown_seconds": 1.5,
+    "qualifying_lap_deleted": true
+  },
+  "corner_cut": {
+    "enabled": true,
+    "give_back_seconds": 4.0,
+    "penalty_seconds": 5.0
+  },
+  "collisions": {
+    "racing_incident_impulse": 800.0,
+    "minor_impulse": 2500.0,
+    "major_impulse": 9000.0,
+    "minor_penalty_seconds": 5.0,
+    "major_penalty_seconds": 10.0,
+    "minor_points": 1,
+    "major_points": 2,
+    "abnormal_brake_decel": 26.0,
+    "abnormal_brake_curvature": 0.0045,
+    "side_by_side_steer_delta": 0.35,
+    "cooldown_seconds": 2.5
+  },
+  "pit_speeding": {
+    "default_limit_kph": 60.0,
+    "base_seconds": 5.0,
+    "extra_per_10kph": 2.0,
+    "cap_seconds": 15.0,
+    "tolerance_kph": 0.5
+  },
+  "false_start": {
+    "throttle_threshold": 0.15,
+    "movement_threshold_m": 0.4,
+    "penalty_seconds": 5.0,
+    "big_jump_m": 2.5,
+    "stop_go_seconds": 10.0
+  },
+  "yellow_flag": {
+    "overtake_penalty_seconds": 5.0,
+    "lift_speed_factor": 0.72,
+    "sector_clear_seconds": 2.0
+  },
+  "blue_flag": {
+    "yield_seconds": 4.0,
+    "warning_first": true,
+    "penalty_seconds": 5.0,
+    "trigger_gap_m": 30.0
+  },
+  "mandatory_tyres": {
+    "min_race_laps": 3,
+    "compounds_required": 2,
+    "penalty_seconds": 10.0
+  },
+  "repeat_offender": {
+    "points_threshold": 12,
+    "grid_drop": 5
+  },
+  "safety_car": {
+    "enabled": true,
+    "stopped_speed_mps": 4.0,
+    "stopped_seconds_yellow": 1.0,
+    "stopped_seconds_sc": 4.0,
+    "big_crash_impulse": 16000.0,
+    "speed_factor": 0.7,
+    "max_speed_mps": 46.0,
+    "bunch_gap_m": 35.0,
+    "clear_seconds": 3.0,
+    "min_sc_seconds": 12.0
+  },
+  "sectors": 3
+}

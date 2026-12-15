@@ -1,0 +1,29 @@
+{
+  "speed_feel_multiplier": 1.0,
+  "fov": {"min_deg": 62.0, "max_deg": 88.0, "start_kmh": 100.0, "full_kmh": 330.0, "smooth": 4.0},
+  "camera": {
+    "chase_distance": 5.6,
+    "chase_height": 1.75,
+    "chase_look_ahead": 0.2,
+    "pullback_on_accel": 0.9,
+    "pushin_on_brake": 1.1,
+    "accel_lag": 0.18,
+    "shake_start_kmh": 150.0,
+    "shake_full_kmh": 330.0,
+    "shake_amplitude": 0.05,
+    "shake_frequency": 26.0,
+    "kerb_jolt": 0.14,
+    "roll_into_corner": 0.045,
+    "look_into_corner": 0.36,
+    "cockpit_fov_bonus": 4.0,
+    "topdown_height": 58.0
+  },
+  "vignette": {"start_kmh": 180.0, "full_kmh": 330.0, "max_strength": 0.55, "inner_radius": 0.42, "outer_radius": 0.98},
+  "speed_lines": {"start_kmh": 200.0, "full_kmh": 300.0, "max_strength": 0.75, "count": 42.0, "speed": 1.8},
+  "radial_blur": {"start_kmh": 220.0, "full_kmh": 320.0, "max_strength": 0.055, "samples": 6.0},
+  "chromatic_aberration": {"start_kmh": 250.0, "full_kmh": 330.0, "max_strength": 0.006},
+  "settings_levels": {"off": 0.0, "low": 0.45, "medium": 0.75, "high": 1.0},
+  "wheel_blur_kmh": 90.0,
+  "wheel_blur_alpha": 0.65,
+  "vibration": {"min_kmh": 120.0, "max_kmh": 330.0, "amplitude": 0.012, "frequency": 38.0}
+}

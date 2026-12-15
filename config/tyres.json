@@ -1,0 +1,59 @@
+{
+  "compounds": {
+    "soft": {
+      "name": "Soft",
+      "short": "S",
+      "color": "#ff4d5a",
+      "grip_mult": 1.08,
+      "wear_rate": 1.55,
+      "heat_rate": 1.25,
+      "cool_rate": 0.14,
+      "optimal_temp_c": 95.0,
+      "temp_window_c": 22.0,
+      "temp_grip_drop": 0.22,
+      "pit_life_m": 2600.0
+    },
+    "medium": {
+      "name": "Medium",
+      "short": "M",
+      "color": "#ffd23f",
+      "grip_mult": 1.0,
+      "wear_rate": 1.0,
+      "heat_rate": 1.0,
+      "cool_rate": 0.15,
+      "optimal_temp_c": 92.0,
+      "temp_window_c": 25.0,
+      "temp_grip_drop": 0.2,
+      "pit_life_m": 4200.0
+    },
+    "hard": {
+      "name": "Hard",
+      "short": "H",
+      "color": "#f2f5fa",
+      "grip_mult": 0.93,
+      "wear_rate": 0.64,
+      "heat_rate": 0.8,
+      "cool_rate": 0.17,
+      "optimal_temp_c": 88.0,
+      "temp_window_c": 28.0,
+      "temp_grip_drop": 0.18,
+      "pit_life_m": 6500.0
+    }
+  },
+  "compound_order": ["soft", "medium", "hard"],
+  "base_wear_per_m": 0.00006,
+  "wear_per_lat_g": 0.00004,
+  "wear_per_brake": 0.00004,
+  "wear_per_spin": 0.00006,
+  "wear_cliff_start": 0.75,
+  "wear_linear_drop": 0.22,
+  "wear_cliff_drop": 0.38,
+  "ambient_temp_c": 32.0,
+  "start_temp_c": 82.0,
+  "temp_gain_per_load": 7.5,
+  "temp_cooling_base": 0.1,
+  "temp_cooling_air": 0.0016,
+  "pit_window_wear": 0.78,
+  "pit_stop_base_s": 2.2,
+  "pit_stop_variance_s": 0.7
+}

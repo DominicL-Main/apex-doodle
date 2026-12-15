@@ -1,0 +1,179 @@
+{
+  "grid_size": 12,
+  "teams": [
+    {
+      "id": "zephyr",
+      "name": "Zephyr Motorsport",
+      "short": "ZEP",
+      "rank": 1,
+      "car_rating": 95,
+      "primary_color": "#2456ff",
+      "secondary_color": "#ffd23f",
+      "accent_color": "#ffffff",
+      "base_salary": 16000,
+      "objective": "Win the championship",
+      "objective_type": "championship",
+      "contract_length": 3,
+      "bonuses": {"win": 5000, "podium": 2000},
+      "car": {
+        "top_speed_kmh": 340.0,
+        "engine_power_kw": 700.0,
+        "launch_accel": 14.5,
+        "brake_decel": 32.0,
+        "grip": 1.86,
+        "downforce": 1.13,
+        "tyre_care": 95.0,
+        "reliability": 95.0
+      },
+      "drivers": [
+        {"id": "ace_calder", "name": "Ace Calder", "number": 1, "skill": 0.95, "nationality": "Aurora Isles", "flag_colors": ["#2456ff", "#ffffff"]},
+        {"id": "luna_voss", "name": "Luna Voss", "number": 7, "skill": 0.86, "nationality": "Norvelia", "flag_colors": ["#ffd23f", "#2456ff"]}
+      ]
+    },
+    {
+      "id": "comet",
+      "name": "Crimson Comet Racing",
+      "short": "COM",
+      "rank": 2,
+      "car_rating": 88,
+      "primary_color": "#e63946",
+      "secondary_color": "#fff5e6",
+      "accent_color": "#1d1d2b",
+      "base_salary": 11000,
+      "objective": "Finish in the top 3 of the standings",
+      "objective_type": "top3",
+      "contract_length": 3,
+      "bonuses": {"win": 3500, "podium": 1400},
+      "car": {
+        "top_speed_kmh": 332.0,
+        "engine_power_kw": 664.0,
+        "launch_accel": 13.9,
+        "brake_decel": 31.0,
+        "grip": 1.804,
+        "downforce": 1.06,
+        "tyre_care": 88.0,
+        "reliability": 88.0
+      },
+      "drivers": [
+        {"id": "rico_vega", "name": "Rico Vega", "number": 11, "skill": 0.9, "nationality": "Solara", "flag_colors": ["#e63946", "#ffd23f"]},
+        {"id": "mila_sato", "name": "Mila Sato", "number": 23, "skill": 0.81, "nationality": "Kazehara", "flag_colors": ["#ffffff", "#e63946"]}
+      ]
+    },
+    {
+      "id": "solstice",
+      "name": "Solstice GP",
+      "short": "SOL",
+      "rank": 3,
+      "car_rating": 81,
+      "primary_color": "#ff7a1a",
+      "secondary_color": "#16c7b8",
+      "accent_color": "#fff3d6",
+      "base_salary": 7000,
+      "objective": "Take a podium",
+      "objective_type": "podium",
+      "contract_length": 2,
+      "bonuses": {"win": 2200, "podium": 900},
+      "car": {
+        "top_speed_kmh": 324.0,
+        "engine_power_kw": 628.0,
+        "launch_accel": 13.3,
+        "brake_decel": 30.0,
+        "grip": 1.748,
+        "downforce": 0.99,
+        "tyre_care": 81.0,
+        "reliability": 81.0
+      },
+      "drivers": [
+        {"id": "toby_marsh", "name": "Toby Marsh", "number": 14, "skill": 0.85, "nationality": "Brackenland", "flag_colors": ["#16c7b8", "#ff7a1a"]},
+        {"id": "nia_okafor", "name": "Nia Okafor", "number": 27, "skill": 0.75, "nationality": "Zamunda", "flag_colors": ["#ff7a1a", "#1d1d2b"]}
+      ]
+    },
+    {
+      "id": "verde",
+      "name": "Verde Vitesse",
+      "short": "VER",
+      "rank": 4,
+      "car_rating": 74,
+      "primary_color": "#35b34a",
+      "secondary_color": "#d7f75b",
+      "accent_color": "#10261a",
+      "base_salary": 4000,
+      "objective": "Finish in the top 8 of the standings",
+      "objective_type": "top8",
+      "contract_length": 2,
+      "bonuses": {"win": 1200, "podium": 500},
+      "car": {
+        "top_speed_kmh": 316.0,
+        "engine_power_kw": 592.0,
+        "launch_accel": 12.7,
+        "brake_decel": 29.0,
+        "grip": 1.692,
+        "downforce": 0.92,
+        "tyre_care": 74.0,
+        "reliability": 74.0
+      },
+      "drivers": [
+        {"id": "pip_holloway", "name": "Pip Holloway", "number": 8, "skill": 0.79, "nationality": "Meadowbrook", "flag_colors": ["#35b34a", "#ffffff"]},
+        {"id": "kai_rivers", "name": "Kai Rivers", "number": 31, "skill": 0.69, "nationality": "Coral Bay", "flag_colors": ["#d7f75b", "#1d1d2b"]}
+      ]
+    },
+    {
+      "id": "polarbyte",
+      "name": "Polarbyte Racing",
+      "short": "POL",
+      "rank": 5,
+      "car_rating": 67,
+      "primary_color": "#6ec6ff",
+      "secondary_color": "#1b2a5e",
+      "accent_color": "#ffffff",
+      "base_salary": 2000,
+      "objective": "Score points in half the races",
+      "objective_type": "points_half",
+      "contract_length": 1,
+      "bonuses": {"win": 600, "podium": 250},
+      "car": {
+        "top_speed_kmh": 308.0,
+        "engine_power_kw": 556.0,
+        "launch_accel": 12.1,
+        "brake_decel": 28.0,
+        "grip": 1.636,
+        "downforce": 0.85,
+        "tyre_care": 67.0,
+        "reliability": 67.0
+      },
+      "drivers": [
+        {"id": "gus_turner", "name": "Gus Turner", "number": 5, "skill": 0.73, "nationality": "Frostford", "flag_colors": ["#6ec6ff", "#ffffff"]},
+        {"id": "rin_takeda", "name": "Rin Takeda", "number": 40, "skill": 0.63, "nationality": "Kazehara", "flag_colors": ["#1b2a5e", "#6ec6ff"]}
+      ]
+    },
+    {
+      "id": "rustbucket",
+      "name": "Rustbucket Racing",
+      "short": "RUS",
+      "rank": 6,
+      "car_rating": 60,
+      "primary_color": "#ffb000",
+      "secondary_color": "#7a2e2e",
+      "accent_color": "#fff0c2",
+      "base_salary": 1000,
+      "objective": "Score points in at least one race",
+      "objective_type": "points_once",
+      "contract_length": 1,
+      "bonuses": {"win": 300, "podium": 100},
+      "car": {
+        "top_speed_kmh": 300.0,
+        "engine_power_kw": 520.0,
+        "launch_accel": 11.5,
+        "brake_decel": 27.0,
+        "grip": 1.58,
+        "downforce": 0.78,
+        "tyre_care": 60.0,
+        "reliability": 60.0
+      },
+      "drivers": [
+        {"id": "fizz_malone", "name": "Fizz Malone", "number": 88, "skill": 0.67, "nationality": "Rustvale", "flag_colors": ["#ffb000", "#7a2e2e"]},
+        {"id": "ned_nugget", "name": "Ned Nugget", "number": 99, "skill": 0.57, "nationality": "Rustvale", "flag_colors": ["#7a2e2e", "#ffb000"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  test:
+    name: Headless tests (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.4.0
+
+      - name: Install Godot (binary only)
+        run: ./tools/ci/install_godot.sh --bin-only
+
+      - name: Install runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libfontconfig1 libxcursor1 libxinerama1 libxi6 libxrandr2 libgl1 unzip
+
+      - name: Import project
+        run: godot --headless --path . --import
+
+      - name: Run GUT unit tests and the full-race simulation test
+        run: godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit -glog=1
+
+      - name: Run headless race smoke test (menus, quick race, time trial, career)
+        run: godot --headless --path . res://tools/race_smoke.tscn
+
+  ios:
+    name: Unsigned IPA (macOS)
+    needs: test
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4.4.0
+
+      - name: Install Godot and export templates
+        run: ./tools/ci/install_godot.sh
+
+      - name: Import project
+        run: godot --headless --path . --import
+
+      - name: Export iOS Xcode project
+        run: |
+          set -euo pipefail
+          mkdir -p build/ios
+          godot --headless --path . --export-release "iOS" build/ios/ApexDoodle.ipa
+          echo "--- exported files ---"
+          find build/ios -maxdepth 2 | head -40
+
+      - name: Build unsigned app
+        run: |
+          set -euo pipefail
+          XCODEPROJ="$(find build/ios -maxdepth 3 -name '*.xcodeproj' | head -n 1)"
+          if [[ -z "${XCODEPROJ}" ]]; then
+            echo "::error::Godot did not export an Xcode project into build/ios"
+            exit 1
+          fi
+          TARGET="$(basename "${XCODEPROJ}" .xcodeproj)"
+          echo "Building target ${TARGET} from ${XCODEPROJ}"
+          xcodebuild -project "${XCODEPROJ}" -target "${TARGET}" -configuration Release \
+            -sdk iphoneos -derivedDataPath build/derived \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP="$(find build/derived/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)"
+          if [[ -z "${APP}" ]]; then
+            echo "::error::No .app bundle was built"
+            exit 1
+          fi
+          rm -rf Payload ApexDoodle-unsigned.ipa
+          mkdir -p Payload
+          cp -R "${APP}" Payload/
+          zip -qry ApexDoodle-unsigned.ipa Payload
+          unzip -l ApexDoodle-unsigned.ipa | head -20
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: ApexDoodle-unsigned-ipa
+          path: ApexDoodle-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30

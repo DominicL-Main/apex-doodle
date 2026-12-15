@@ -1,0 +1,81 @@
+{
+  "id": "twisty_creek",
+  "name": "Twisty Creek",
+  "description": "A technical circuit with an S-bend chicane, a tight hairpin and a narrow infield return.",
+  "difficulty": "Medium",
+  "sample_spacing_m": 2.0,
+  "start_index": 0,
+  "control_points": [
+    {"x": 90, "y": 0.0, "z": -145, "width": 12.5, "banking": 0},
+    {"x": 160, "y": 0.0, "z": -145, "width": 12.5, "banking": 0},
+    {"x": 210, "y": 0.0, "z": -139, "width": 12.5, "banking": 2},
+    {"x": 250, "y": 0.8, "z": -112, "width": 12.5, "banking": 5},
+    {"x": 270, "y": 1.5, "z": -66, "width": 12.5, "banking": 7},
+    {"x": 270, "y": 2.0, "z": -12, "width": 12.5, "banking": 4},
+    {"x": 255, "y": 2.5, "z": 18, "width": 12.5, "banking": 2},
+    {"x": 222, "y": 3.0, "z": 36, "width": 12.5, "banking": 0},
+    {"x": 180, "y": 3.0, "z": 40, "width": 12.5, "banking": 0},
+    {"x": 140, "y": 3.0, "z": 41, "width": 12.5, "banking": 0},
+    {"x": 112, "y": 3.0, "z": 54, "width": 12.5, "banking": 2},
+    {"x": 82, "y": 3.0, "z": 58, "width": 12.5, "banking": 3},
+    {"x": 52, "y": 3.0, "z": 40, "width": 12.5, "banking": 2},
+    {"x": 22, "y": 3.0, "z": 24, "width": 12.5, "banking": 2},
+    {"x": -8, "y": 2.9, "z": 30, "width": 12.5, "banking": 0},
+    {"x": -40, "y": 2.7, "z": 40, "width": 12.5, "banking": 0},
+    {"x": -100, "y": 2.4, "z": 40, "width": 12.5, "banking": 0},
+    {"x": -140, "y": 2.0, "z": 40, "width": 12.5, "banking": 3},
+    {"x": -169, "y": 1.6, "z": 28, "width": 12.5, "banking": 6},
+    {"x": -180, "y": 1.0, "z": 6, "width": 12.5, "banking": 7},
+    {"x": -173, "y": 0.6, "z": -18, "width": 12.5, "banking": 5},
+    {"x": -148, "y": 0.3, "z": -36, "width": 12.5, "banking": 2},
+    {"x": -108, "y": 0.2, "z": -40, "width": 12.5, "banking": 0},
+    {"x": -66, "y": 0.1, "z": -40, "width": 12.5, "banking": 0},
+    {"x": -30, "y": 0.0, "z": -46, "width": 12.5, "banking": 0},
+    {"x": -10, "y": 0.0, "z": -70, "width": 12.5, "banking": 0},
+    {"x": -9, "y": 0.0, "z": -104, "width": 12.5, "banking": 0},
+    {"x": 5, "y": 0.0, "z": -129, "width": 12.5, "banking": 0},
+    {"x": 34, "y": 0.0, "z": -144, "width": 12.5, "banking": 0}
+  ],
+  "kerb_segments": [
+    {"start_t": 0.16, "end_t": 0.31, "side": "both"},
+    {"start_t": 0.38, "end_t": 0.5, "side": "both"},
+    {"start_t": 0.52, "end_t": 0.62, "side": "both"},
+    {"start_t": 0.66, "end_t": 0.78, "side": "both"},
+    {"start_t": 0.82, "end_t": 0.93, "side": "both"}
+  ],
+  "drs_zones": [
+    {"start_t": 0.975, "end_t": 0.09}
+  ],
+  "pit_lane": {"entry_t": 0.965, "exit_t": 0.03, "box_t": 0.99, "side": "right", "gap": 2.0, "width": 5.6, "speed_limit_kph": 60.0, "ramp_m": 18.0},
+  "sectors": [0.0, 0.333, 0.667],
+  "runoff": {"kerb_width": 1.2, "grass_width": 4.5, "gravel_width": 6.0, "wall_offset": 1.2},
+  "gravel_ranges": [
+    {"start_t": 0.18, "end_t": 0.32, "side": "both"},
+    {"start_t": 0.52, "end_t": 0.63, "side": "both"},
+    {"start_t": 0.66, "end_t": 0.79, "side": "both"},
+    {"start_t": 0.82, "end_t": 0.94, "side": "both"}
+  ],
+  "decoration_anchors": [
+    {"t": 0.0, "type": "gantry", "side": "both", "offset": 0.0},
+    {"t": 0.2, "type": "gantry", "side": "both", "offset": 0.0},
+    {"t": 0.5, "type": "gantry", "side": "both", "offset": 0.0},
+    {"t": 0.77, "type": "gantry", "side": "both", "offset": 0.0},
+    {"t": 0.975, "type": "grandstand", "side": "left", "offset": 10.0, "length_m": 40.0},
+    {"t": 0.045, "type": "grandstand", "side": "left", "offset": 10.0, "length_m": 40.0},
+    {"t": 0.58, "type": "bridge", "side": "both", "offset": 0.0},
+    {"t": 0.68, "type": "gantry", "side": "both", "offset": 0.0}
+  ],
+  "environment": {
+    "sky_top": "#1e6fd9",
+    "sky_horizon": "#ffe0a8",
+    "grass": "#3fae5a",
+    "asphalt": "#4d5260",
+    "kerb_a": "#ff3b4e",
+    "kerb_b": "#fff7ec",
+    "barrier_a": "#18c2b4",
+    "barrier_b": "#ffffff",
+    "sun_energy": 1.15,
+    "ambient_energy": 0.6,
+    "fog_density": 0.0014
+  }
+}

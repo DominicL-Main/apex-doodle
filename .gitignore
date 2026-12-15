@@ -1,0 +1,17 @@
+# Godot 4
+.godot/
+*.translation
+build/
+export_credentials.cfg
+
+# Local saves and logs
+*.log
+tests/.reports/
+
+# Workspace-only folders
+.cloud-attachments/
+.freebuff/
+
+# OS
+.DS_Store
+Thumbs.db

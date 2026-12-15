@@ -1,0 +1,62 @@
+{
+  "mass_kg": 820.0,
+  "gravity": 9.81,
+  "wheelbase_m": 3.4,
+  "track_width_m": 1.62,
+  "car_half_width_m": 0.95,
+  "tyre_radius_m": 0.42,
+  "max_steer_rad": 0.52,
+  "min_steer_rad": 0.085,
+  "steer_full_falloff_mps": 80.0,
+  "yaw_response": 10.0,
+  "cartoon_assist": 0.6,
+  "oversteer_gain": 0.3,
+  "traction_use_limit": 0.96,
+  "grip_wheelspin_slip": 0.15,
+  "track_limits_wheel_margin_m": 0.15,
+  "inner_wheel_offset_m": 1.17,
+  "engine_braking_mps2": 1.2,
+  "draft": {
+    "max_gap_m": 30.0,
+    "min_multiplier": 0.78,
+    "lateral_window_m": 2.6
+  },
+  "drs": {
+    "drag_multiplier": 0.86,
+    "max_gap_seconds": 1.0
+  },
+  "ers": {
+    "power_multiplier": 1.1,
+    "drain_per_s": 0.22,
+    "recharge_brake_per_s": 0.2,
+    "recharge_coast_per_s": 0.015,
+    "min_throttle": 0.5,
+    "min_energy_to_use": 0.02,
+    "start_energy": 0.6
+  },
+  "surfaces": {
+    "asphalt": {"grip": 1.0, "extra_drag": 0.0, "rumble": 0.0},
+    "kerb": {"grip": 0.9, "extra_drag": 0.05, "rumble": 1.0},
+    "grass": {"grip": 0.5, "extra_drag": 0.55, "rumble": 0.2},
+    "gravel": {"grip": 0.3, "extra_drag": 1.5, "rumble": 0.6},
+    "wall": {"grip": 0.5, "extra_drag": 0.0, "rumble": 0.0}
+  },
+  "wall": {
+    "bounce": 0.22,
+    "speed_loss": 0.2,
+    "min_impact_mps": 2.0
+  },
+  "gearbox": {
+    "gears": 8,
+    "idle_rpm": 4200.0,
+    "max_rpm": 12500.0,
+    "shift_band": 0.08
+  },
+  "collision": {
+    "radius_m": 1.45,
+    "restitution": 0.25,
+    "min_relative_speed": 0.6,
+    "lateral_push": 1.5
+  },
+  "slipstream_check_every_ticks": 3
+}
